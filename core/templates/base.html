@@ -1,0 +1,79 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="{% static 'img/title-img.png' %}">
+  <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+  
+  {% block extra_css %}{% endblock %}
+
+  <title>{% block title %}Gemstones &amp; Metals{% endblock %}</title>
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a href="/" class="brand-link">
+  <span class="brand-badge" aria-hidden="true">GM</span>
+  <span>Gemstones &amp; Metals</span>
+</a>
+
+    {% if user.is_authenticated %}
+    <div class="user-card">
+      <img src="{% static 'img/avatar/default-min.jpg' %}" width="50" alt="User avatar">
+      <div>
+        <div>{{ user.get_username }}</div>
+        {% if user.email %}
+        <div>{{ user.email }}</div>
+        {% endif %}
+        <div>{% if user.is_staff %}Admin Role{% else %}Customer Role{% endif %}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <nav class="nav-stack" aria-label="Sidebar navigation">
+      <a href="/store/products/">Products</a>
+      <a href="/knowledge/gemstones/">Gemstones</a>
+      <a href="/todos/">Todos</a>
+
+      {% block sidebar_extra %}{% endblock %}
+
+      {% if not user.is_authenticated %}
+      <a href="/admin/login/">Login</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="layout-main">
+    <header class="top-header">
+      <div>
+        <div>
+          {% if user.is_authenticated %}
+            {{ user.get_username }}'s Workspace
+          {% else %}
+            Guest Workspace
+          {% endif %}
+        </div>
+        <h1>{{ panel|default:"Dashboard" }}</h1>
+      </div>
+    </header>
+
+    <main class="content">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% block mainblock %}
+      {% endblock %}
+    </main>
+  </div>
+</body>
+
+</html>

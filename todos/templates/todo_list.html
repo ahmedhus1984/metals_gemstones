@@ -1,11 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Todos</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Todos{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
   <h1>Todos</h1>
 
   <form method="post">
@@ -14,16 +17,91 @@
     <button type="submit">Add</button>
   </form>
 
-  <ul>
+    <table class="todo-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Status</th>
+        <th>Title</th>
+        <th>Created At</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for todo in todos %}
+      <tr>
+        <!-- ID Column -->
+        <td>{{ todo.pk }}</td>
+        
+        <!-- Status Column (Checkbox) -->
+        <td>
+          <form method="post" action="{% url 'todos:toggle_todo' todo.pk %}" class="inline-form">
+            {% csrf_token %}
+            <input
+              type="checkbox"
+              name="completed"
+              onchange="this.form.submit()"
+              {% if todo.completed %}checked{% endif %}
+            >
+          </form>
+        </td>
+        
+        <!-- Title Column -->
+        <td>
+          <span class="{% if todo.completed %}is-completed{% endif %}">
+            {{ todo.title }}
+          </span>
+        </td>
+        
+        <!-- Date Column -->
+        <td>
+          <small>{{ todo.created_at|date:"Ymd@H:i" }}</small>
+        </td>
+        
+        <!-- Delete Column -->
+        <td>
+          <form method="post" action="{% url 'todos:delete_todo' todo.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5">No todos yet. Add one above!</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <!-- <ul>
     {% for todo in todos %}
-      <li>
+    <li>
+      <form method="post" action="{% url 'todos:toggle_todo' todo.pk %}" class="inline-form">
+        {% csrf_token %}
+        <input
+          type="checkbox"
+          name="completed"
+          onchange="this.form.submit()"
+          {% if todo.completed %}checked{% endif %}
+        >
+      </form>
+      
+      <span class="{% if todo.completed %}is-completed{% endif %}">
+        {{ todo.pk }} —
+
+      <span class="{% if todo.completed %}is-completed{% endif %}">
         {{ todo.title }}
-        {% if todo.completed %}<strong>(done)</strong>{% endif %}
-        <small>— {{ todo.created_at|date:"M d, Y H:i" }}</small>
-      </li>
+      </span>
+
+      <small>— {{ todo.created_at|date:"Ymd@H:i" }}</small>
+
+      <form method="post" action="{% url 'todos:delete_todo' todo.pk %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+      </form>
+    </li>
     {% empty %}
       <li>No todos yet. Add one above!</li>
     {% endfor %}
-  </ul>
-</body>
-</html>
+  </ul> -->
+{% endblock %}

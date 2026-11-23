@@ -1,0 +1,208 @@
+4 folders/files:
+
+models, views, urls, templates
+
+ - models
+   - is for the classes for database configuration (crud)
+ - views
+   - is for the required data to be gotten via accessing the respective model class's object(s) to dump to the respective html file
+ - urls
+   - in core folder
+     - to check for the urls file for the specific module
+   - in specific app
+     - is for routes to be written for routing from url to url based on user's click for that particular application
+ - templates
+   - is for storing the html files which will be displayed based on the routes, with the data gotten from views displayed in it
+
+
+when user types a url, say, localhost:8000/todos/hello/
+#########################################################################
+django will check for routes in the core folder's core/urls.py. e.g.
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("todos/", include("todos.urls")),
+]
+
+in this case, as per the url entered by the user, django will check todos/urls.py file based in the config in the url patterns list's respective element in this case.
+
+in todos/urls.py:
+
+from . import views
+
+urlpatterns = [
+  path("hello/", views.hello_world_view, name="hello"), #path: localhost:8000/todos/hello/
+  path("", views.todo_list, name="list"), #path: localhost:8000/todos/
+  path("<int:pk>/toggle/", views.toggle_todo, name="toggle_todo"),
+  path("<int:pk>/delete/", views.delete_todo, name="delete_todo"),
+]
+
+in this line of code:
+path("hello/", views.hello_world_view, name="hello"),
+
+the route for localhost:8000/todos/hello/ points to the function, hello_world_view in views.py file. django knows about this file as it is imported in todos/urls.py with this line of code written at the top:
+from . import views
+
+
+name="hello": A nickname for this route. It allows you to do dynamic routing in your HTML templates (e.g., <a href="{% url 'todos:hello' %}">Click here</a>) without hardcoding the URL path. In this specific app, it isn't being used anywhere in the HTML because the view just returns raw text without a render, but the nickname is available if you ever need to link to it.
+
+finally, at the views.py:
+
+the http request is sent as a parameter to the function, hello_world_view in views.py and that function is fired:
+
+# Create your views here.
+def hello_world_view(request):
+  return HttpResponse('hello, world!')
+
+
+the httpresponse is not any rendering, but just a text, 'hello, world' and the whole page is changed with this text only
+##########################################
+
+
+when user clicks a button (e.g. submit, delete, search)/link, checks on a check box, displayed on the html file:
+####################################################################
+
+$$$$$TEMPLATES$$$$$
+
+e.g. when user clicks on the delete button next to an item in the todo_list.html template
+
+<form method="post" action="{% url 'todos:delete_todo' todo.pk %}" class="inline-form">
+{% csrf_token %}
+<button type="submit">Delete</button>
+</form>
+
+The form submits an HTTP POST request containing the CSRF token to the generated URL for that specific task, e.g. http://localhost:8000/todos/5/delete/
+
+$$$$$ROUTES_core$$$$$
+
+django will check for routes in the core folder's core/urls.py. e.g.
+
+urlpatterns = [
+path("admin/", admin.site.urls),
+path("todos/", include("todos.urls")),
+]
+
+in this case, as per the url directed by the user's click, django will check todos/urls.py file based in the config in the urlpatterns list's respective element in this case.
+
+$$$$$ROUTES_specific$$$$$
+
+in todos/urls.py:
+
+from . import views
+
+urlpatterns = [
+path("hello/", views.hello_world_view, name="hello"), #path: localhost:8000/todos/hello/
+path("", views.todo_list, name="list"), #path: localhost:8000/todos/
+path("<int:pk>/toggle/", views.toggle_todo, name="toggle_todo"),
+path("<int:pk>/delete/", views.delete_todo, name="delete_todo"),
+]
+
+in this line of code:
+path("<int:pk>/delete/", views.delete_todo, name="delete_todo"),
+
+the route for localhost:8000/todos/5/delete/ points to the function, delete_todo in views.py file. django knows about this file as it is imported in todos/urls.py with this line of code written at the top:
+from . import views
+
+name="delete_todo": A nickname for this route. It allows you to do dynamic routing in your HTML templates (e.g., <a href="{% url 'todos:delete_todo' todo.pk %}">Click here</a>) without hardcoding the URL path.
+
+in this case, it is being used in the HTML template (todo_list.html):
+
+{% url 'todos:delete_todo' todo.pk %}: This is the Django template tag at work. It looks at the current todo in the loop (let's say it has pk=5). It goes to todos/urls.py, finds the route named delete_todo, and sees it expects an integer (<int:pk>). It injects 5 into the URL.
+
+The action attribute becomes: action="/todos/5/delete/".
+
+The browser sends a POST request to that exact URL, along with the {% csrf_token %} for security.
+
+The Routing (todos/urls.py)
+Django sees the request for /todos/5/delete/.
+
+It matches the path: path("<int:pk>/delete/", views.delete_todo, name="delete_todo").
+
+It extracts 5 and passes it to the view.
+
+$$$$$VIEWS$$$$$
+
+The View (views.py)
+The delete_todo function fires. It receives the request and the pk=5.
+
+It fires the delete_by_id function in the models, sending the pk as a parameter, requesting the models layer to delete it.
+
+$$$$$MODELS$$$$$
+
+The Model finds the object with the pk 5. if found, it deletes the record and returns 0.
+
+if unable to find, it returns 1.
+
+
+
+
+$$$$$VIEWS$$$$$
+
+the delete_todo then checks the return from the model function.
+
+if 1, it flashes "That task does not exist or was already deleted."
+
+if 0, it flashes "Task deleted successfully."
+
+then, it returns a redirect. It uses return redirect("todos:list").
+
+once it redirects, the flash message should be erased? as the page is reloaded?
+
+No. Here is exactly how it works:
+
+Flash: The view stores the message in your session (like a temporary cookie).
+
+Redirect: The browser requests /todos/ and goes to the new page..
+
+Display: Django loads the page, finds the message in the session, loops through the messages and displays them by rendering it into the HTML (via base.html) and you see it on the screen.
+
+Erase: As soon as the HTML is finished rendering, Django deletes it from the session.
+
+Next Refresh: The browser requests /todos/ again. The session is empty, so {% if messages %} is false. Nothing displays.
+
+
+If you refresh the page again, the message is gone. But the immediate redirect happens first, so the message survives long enough to be seen on the next page load.
+
+
+redirection:
+
+Django looks at name="list" and finds that it maps to /todos/ in this line of code at the todos/urls.py:
+
+python
+path("", views.todo_list, name="list"), #path: localhost:8000/todos/
+
+name="list": See how this nickname is being used in Python (not just HTML)? It allows you to do dynamic routing without hardcoding the URL path.
+
+Django uses the name="list" nickname to look up the URL.
+
+Why the nickname (name=) matters here:
+Without name="delete_todo", your HTML template would have to look like this:
+action="/todos/{{ todo.pk }}/delete/"
+
+That hardcodes the URL path. If you ever decided to change the URL structure in urls.py to path("<int:pk>/remove/", ...), you'd have to go through every single HTML file and change the action attribute.
+
+By using {% url 'todos:delete_todo' todo.pk %}, you only change the urls.py file, and the HTML updates automatically. That is the exact reason you use the nickname.
+
+Django sends a 302 Redirect to the browser, telling it to go to /todos/. The browser then makes a fresh GET request to localhost:8000/todos/. This new request checks core/urls.py -> todos/urls.py, and matches the route:
+
+python
+path("", views.todo_list, name="list"),
+This route points to the function todo_list in views.py. Django knows about this file because it is imported in todos/urls.py with:
+
+python
+from . import views
+Finally, at views.py, the HTTP request is sent as a parameter to the function todo_list and that function is fired:
+
+python
+def todo_list(request):
+if request.method == "POST":
+title = request.POST.get("title", "").strip()
+if title:
+Todo.objects.create(title=title)
+return redirect("todos:list")
+
+todos = Todo.objects.order_by("-created_at")
+return render(request, "todo_list.html", {"todos": todos})
+Since it's a GET request this time, render() is used. The associated HTML template is rendered with the updated list of todos, and the user sees the main list page.
+##########################################
+

@@ -1,0 +1,19 @@
+.inline-form {
+  display: inline;
+}
+
+.is-completed {
+  text-decoration: line-through;
+}
+
+.todo-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.todo-table th,
+.todo-table td {
+  border: 1px solid black; /* Change 'black' to any color you want */
+  padding: 8px;            /* Optional: adds some breathing room */
+  text-align: left;
+}
