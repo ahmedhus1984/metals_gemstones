@@ -29,3 +29,9 @@ class Todo(models.Model):
 
         # 5. Return True to tell the view it was successful
         return True
+
+    @staticmethod
+    def calculate_quotient(p1, p2):
+      if p2 == 0:
+        return None
+      return p1 / p2

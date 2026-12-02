@@ -1,0 +1,64 @@
+1.
+model:
+todos/models/todo.py:
+
+#create the business logic:
+from django.db import models
+
+
+class Todo(models.Model):
+    @staticmethod
+    def calculate_quotient(p1, p2):
+      if p2 == 0:
+        return None
+      return p1 / p2
+
+
+2.
+view:
+#test html parameter operations via models based on path variable input
+def render_division(request, p1, p2):
+  myQuotient=Todo.calculate_quotient(p1, p2)
+  return render(request, 'todos/division.html', {"dividend": p1, "divisor": p2, "quotient": myQuotient})
+
+ensure the render_division is in __init__.py as well:
+
+
+from .views import delete_todo, hello_world_view, hello_python_view, todo_list, toggle_todo, render_html_view, render_html_path_var, render_division
+
+__all__ = [
+  "delete_todo",
+  "hello_world_view",
+  "hello_python_view",
+  "todo_list",
+  "toggle_todo",
+  "render_html_view",
+  "render_html_path_var",
+  "render_division"
+  ]
+
+
+3.
+route:
+urlpatterns = [
+  path("htmlRenderNum/<int:p1>&<int:p2>/", views.render_division, name="division"),
+]
+
+
+
+4.
+template:
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing Return HTML Render number division{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>{{dividend}} / {{divisor}} = {{quotient}}</h1>
+
+{% endblock %}

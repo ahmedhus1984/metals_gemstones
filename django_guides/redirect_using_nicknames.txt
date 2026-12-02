@@ -1,0 +1,60 @@
+to redirect to existing url
+
+1.
+make sure the app module, in this example, todos, is tagged inside the 'installed_apps' at core/settings.py file:
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    
+    # My custom apps
+    'core',
+    'knowledge',
+    'store',
+
+    # test app to learn django fundamentals
+    'todos'
+]
+
+
+
+2. include the module's urls.py in the core/urls.py file:
+
+core/urls.py:
+
+urlpatterns = [
+    path("todos/", include("todos.urls")),
+]
+
+
+
+3. create the function to get the requested data for viewing in template or posting to backend data entered via the view template:
+todos/views/views.py:
+
+#test redirect
+def hi_world(request):
+  return redirect('hello, world!') #redirect using the nickname
+
+
+4. create the route in the module's urls.py:
+
+#each app module should have its own urls.py file, and core/urls.py should only include them rather than listing every route directly.
+
+todos/urls.py:
+
+urlpatterns = [
+  path("hello/", views.hello_world_view, name="hello"), #"hello/" is the url endpoint for url, localhost:8000/todos/(based on the route configured at core/urls.py); views.hello_world_view is calling the function from the views.py folder; "hello" name="hello": A nickname for this route. It allows you to do dynamic routing in your HTML templates (e.g., <a href="{% url 'todos:hello' %}">Click here</a>) without hardcoding the URL path. In this specific app, it isn't being used anywhere in the HTML because the view just returns raw text without a render, but the nickname is available if you ever need to link to it.
+]
+
+
+5.
+ensure the function is imported in __init__.py:
+
+from .views import delete_todo, hello_world_view, todo_list, toggle_todo
+
+__all__ = ["delete_todo", "hello_world_view", "todo_list", "toggle_todo"]
+

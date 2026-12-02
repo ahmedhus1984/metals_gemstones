@@ -9,4 +9,9 @@ urlpatterns = [
   path("", views.todo_list, name="list"),
   path("<int:pk>/toggle/", views.toggle_todo, name="toggle_todo"),
   path("<int:pk>/delete/", views.delete_todo, name="delete_todo"),
+  path("htmlRender/", views.render_html_view, name="hello_render_html"),
+  path("htmlRenderPathVar/<str:p1>/", views.render_html_path_var, name="render_html_path_var"),
+  path("htmlRenderNum/<int:p1>&<int:p2>/", views.render_division, name="division"),
+  path("getQuery/", views.render_get_query, name="render_query"),
+  path("redirect_test/", views.hi_world, name="hi"),
 ]

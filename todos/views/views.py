@@ -5,11 +5,33 @@ from todos.models import Todo
 
 
 # Create your views here.
-def hello_world_view(request):
+def hello_world_view(render):
   return HttpResponse('hello, world!')
 
-def hello_python_view(request):
+def hello_python_view(render):
   return HttpResponse('hello, python world!')
+
+#test html render
+def render_html_view(request):
+  return render(request, 'todos/hello.html')
+
+#test html parameter based on path variable input
+def render_html_path_var(request, p1):
+  return render(request, 'todos/hello_param.html', {"name": p1})
+
+#test html parameter operations via models based on path variable input
+def render_division(request, p1, p2):
+  myQuotient=Todo.calculate_quotient(p1, p2)
+  return render(request, 'todos/division.html', {"dividend": p1, "divisor": p2, "quotient": myQuotient})
+
+#test query
+def render_get_query(request):
+  query=request.GET.get("yourUncle")
+  return render(request, 'todos/your_query.html', {"yourUncle": query})
+
+#test redirect
+def hi_world(request):
+  return redirect('todos:hello') #redirect using the nickname
 
 def todo_list(request):
     if request.method == "POST":

@@ -1,0 +1,97 @@
+to render a html page with parameter when routed to localhost:8000/todos/hello/hussein
+
+1.
+make sure the app module, in this example, todos, is tagged inside the 'installed_apps' at core/settings.py file:
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    
+    # My custom apps
+    'core',
+    'knowledge',
+    'store',
+
+    # test app to learn django fundamentals
+    'todos'
+]
+
+
+
+2. include the module's urls.py in the core/urls.py file:
+
+core/urls.py:
+
+urlpatterns = [
+    path("todos/", include("todos.urls")),
+]
+
+
+
+3. create the html template:
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing Return HTML Render{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>the query is {{yourUncle}}</h1>
+
+{% endblock %}
+
+
+
+4. create the function to get the requested data for viewing in template or posting to backend data entered via the view template:
+todos/views/views.py:
+
+
+#test query
+def render_get_query(request):
+  query=request.GET.get("yourUncle")
+  return render(request, 'todos/your_query.html', {"yourUncle": query})
+
+
+5. create the route in the module's urls.py:
+
+#each app module should have its own urls.py file, and core/urls.py should only include them rather than listing every route directly.
+
+todos/urls.py:
+
+urlpatterns = [
+ path("getQuery/", views.render_get_query, name="render_query"),
+]
+
+
+6.
+ensure the function is imported in __init__.py and inside the list, __all__:
+
+from .views import delete_todo, hello_world_view, todo_list, toggle_todo, render_html_path_var
+
+__all__ = ["delete_todo", "hello_world_view", "todo_list", "toggle_todo", "render_html_path_var"]
+
+
+
+
+now if you dun pass any query to the url:
+
+http://localhost:8000/todos/getQuery/
+
+it will say, "the query is None"
+
+
+if you pass a query, say 'hello' to the url:
+
+http://localhost:8000/todos/getQuery/?yourUncle=hello
+
+it will say:
+the query is hello
+
