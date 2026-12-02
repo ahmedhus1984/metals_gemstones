@@ -1,0 +1,2 @@
+#run the server in virtual environment (Run it from the project root (~/metals_gemstones) where manage.py lives):
+uv run manage.py runserver

@@ -42,3 +42,12 @@ in that same directory, create the __init__.py file:
 from .todo import Todo
 __all__ = ["Todo"]
 ##############################
+
+
+step 3:
+Because you just created a new model, the database doesn't have a table for it yet. You must run these two commands in your terminal:
+########################
+uv run python manage.py makemigrations
+uv run python manage.py migrate
+########################
+

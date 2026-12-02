@@ -8,6 +8,8 @@ from todos.models import Todo
 def hello_world_view(request):
   return HttpResponse('hello, world!')
 
+def hello_python_view(request):
+  return HttpResponse('hello, python world!')
 
 def todo_list(request):
     if request.method == "POST":
@@ -17,7 +19,7 @@ def todo_list(request):
         return redirect("todos:list")
 
     todos = Todo.objects.order_by("-created_at")
-    return render(request, "todo_list.html", {"todos": todos})
+    return render(request, "todos/todo_list.html", {"todos": todos})
 
 def toggle_todo(request, pk):
     if request.method == "POST":
