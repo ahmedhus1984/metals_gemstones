@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseNotAllowed
 from todos.models import Todo
 
 
@@ -32,6 +32,26 @@ def render_get_query(request):
 #test redirect
 def hi_world(request):
   return redirect('todos:hello') #redirect using the nickname
+
+
+
+#test post (requires a separate form page)
+def post_example(request):
+  if request.method== 'POST':
+    name=request.POST.get('name')
+    age=request.POST.get('age')
+    job=request.POST.get('job')
+    return render(
+       request,
+       'todos/post_passed.html',
+       {"p1": name, "p2": age, "p3": job},
+       )
+  else:
+     return HttpResponseNotAllowed(['POST']) #error message saying only POST allowed
+
+#form function for the post_example's post function
+def submit_example(request):
+   return render(request, 'todos/submit.html')
 
 def todo_list(request):
     if request.method == "POST":

@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing POST Requests{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>Post it!!!</h1>
+  <form method="POST" action="{% url 'todos:post_eg' %}"> <!--use the nickname from the post route-->
+    {% csrf_token %}
+    <input type="text" name="name" placeholder="Name">
+    <input type="number" name="age" placeholder="Age">
+    <input type="text" name="job" placeholder="Job">
+    <button type="submit">Send Post</button>
+  </form>
+
+{% endblock %}

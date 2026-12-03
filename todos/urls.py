@@ -14,4 +14,7 @@ urlpatterns = [
   path("htmlRenderNum/<int:p1>&<int:p2>/", views.render_division, name="division"),
   path("getQuery/", views.render_get_query, name="render_query"),
   path("redirect_test/", views.hi_world, name="hi"),
+  path("postExample/", views.post_example, name="post_eg"), #should not be able to 'get'
+  path("postSuccess/", views.post_example, name="post_success"),
+  path("submitPost/", views.submit_example, name="submit_eg"),
 ]

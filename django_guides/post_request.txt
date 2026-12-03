@@ -1,0 +1,217 @@
+you need to create the post function first.
+
+this post function url, can only function for post...cannot do a get with that url. eg:
+
+if your enter:
+http://localhost:8000/todos/postExample/
+
+it will throw a 405 error, ie client-side error as this url is NEVER meant to come alive for 'get' requests:
+[03/Dec/2026 10:29:34] "GET /todos/postExample/ HTTP/1.1" 405 0
+
+
+however, if you were go to the url configured to fire this post function:
+http://localhost:8000/todos/submitPost/ 
+
+then do a successful post, it will show a success, ie a '200' http code on the postExample url, http://localhost:8000/todos/postExample/:
+[03/Dec/2026 10:29:53] "POST /todos/postExample/ HTTP/1.1" 200 1258
+
+
+part1:
+
+post function:
+1.
+views:
+
+a)
+todos/views/views.py:
+#test post (requires a separate form page)
+def post_example(request):
+  if request.method== 'POST':
+    name=request.POST.get('name')
+    age=request.POST.get('age')
+    job=request.POST.get('job')
+    return render(
+       request,
+       'todos/post_passed.html',
+       {"p1": name, "p2": age, "p3": job},
+       )
+  else:
+     return HttpResponseNotAllowed(['POST']) #error message saying only POST allowed
+
+b)
+todos/views/__init__.py:
+from .views import post_example
+
+__all__ = [
+  "post_example",
+  ]
+
+2.
+routes:
+
+todos/urls.py:
+from django.urls import path
+from . import views
+
+app_name = "todos"
+
+urlpatterns = [
+  path("postExample/", views.post_example, name="post_eg"), #should not be able to 'get'
+]
+
+
+3.
+templates:
+
+todos/templates/todos/post_passed.html:
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing POST Requests{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>Post Passed!!!</h1>
+  <h3>You Posted: {{p1}}, {{p2}}, {{p3}}</h3>
+
+
+{% endblock %}
+
+
+part 2:
+submit function (to associate with the post function in part 1):
+
+1.
+views:
+
+a)
+todos/views/views.py:
+#form function for the post_example's post function
+def submit_example(request):
+   return render(request, 'todos/submit.html')
+
+b)
+from .views import submit_example
+
+__all__ = [
+  "submit_example",
+  ]
+
+2.
+routes:
+
+todos/urls.py:
+from django.urls import path
+from . import views
+
+app_name = "todos"
+
+urlpatterns = [
+  path("submitPost/", views.submit_example, name="submit_eg"),
+]
+
+
+3.
+templates:
+
+todos/templates/todos/submit.html:
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing POST Requests{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>Post it!!!</h1>
+  <form method="POST" action="{% url 'todos:post_eg' %}"> <!-- if posted, this takes you to the post_passed.html template configured in part 1 for post_example!!! by using the nickname from the post route-->
+    {% csrf_token %}
+    <input type="text" name="name" placeholder="Name">
+    <input type="number" name="age" placeholder="Age">
+    <input type="text" name="job" placeholder="Job">
+    <button type="submit">Send Post</button>
+  </form>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+explanation:
+
+so now, i will explain the sequence.
+
+this happens first:
+
+path("submitPost/", views.submit_example, name="submit_eg"),
+
+then this:
+#form function for the post_example's post function
+def submit_example(request):
+   return render(request, 'todos/submit.html')
+
+
+user clicks on post, the this is activated:
+action="{% url 'todos:post_eg' %}
+
+then this route occurs with all the user inputs being passed as well:
+path("postExample/", views.post_example, name="post_eg"), #should not be able to 'get'
+
+then, this happens:
+
+#test post (requires a separate form page)
+def post_example(request):
+  if request.method== 'POST':
+    name=request.POST.get('name')
+    age=request.POST.get('age')
+    job=request.POST.get('job')
+    return render(
+       request,
+       'todos/post_passed.html',
+       {"p1": name, "p2": age, "p3": job},
+       )
+  else:
+     return HttpResponseNotAllowed(['POST']) #error message saying only POST allowed
+
+
+and finally, this is rendered under the url, http://localhost:8000/todos/postExample/:
+
+
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing POST Requests{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>Post Passed!!!</h1>
+  <h3>You Posted: {{p1}}, {{p2}}, {{p3}}</h3>
+
+
+{% endblock %}
+

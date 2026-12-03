@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing POST Requests{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>Post Passed!!!</h1>
+  <h3>You Posted: {{p1}}, {{p2}}, {{p3}}</h3>
+
+
+{% endblock %}

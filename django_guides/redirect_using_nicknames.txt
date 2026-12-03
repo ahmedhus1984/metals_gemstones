@@ -37,7 +37,7 @@ todos/views/views.py:
 
 #test redirect
 def hi_world(request):
-  return redirect('hello, world!') #redirect using the nickname
+  return redirect('todos:hello') #redirect using the nickname
 
 
 4. create the route in the module's urls.py:
@@ -48,6 +48,7 @@ todos/urls.py:
 
 urlpatterns = [
   path("hello/", views.hello_world_view, name="hello"), #"hello/" is the url endpoint for url, localhost:8000/todos/(based on the route configured at core/urls.py); views.hello_world_view is calling the function from the views.py folder; "hello" name="hello": A nickname for this route. It allows you to do dynamic routing in your HTML templates (e.g., <a href="{% url 'todos:hello' %}">Click here</a>) without hardcoding the URL path. In this specific app, it isn't being used anywhere in the HTML because the view just returns raw text without a render, but the nickname is available if you ever need to link to it.
+ path("redirect_test/", views.hi_world, name="hi"),
 ]
 
 
