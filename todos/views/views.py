@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.http import HttpResponse, HttpResponseNotAllowed
 from todos.models import Todo
-
+from todos.forms import PersonForm  # adjust import path if your views live elsewhere
 
 # Create your views here.
 def hello_world_view(render):
@@ -33,25 +33,33 @@ def render_get_query(request):
 def hi_world(request):
   return redirect('todos:hello') #redirect using the nickname
 
-
-
-#test post (requires a separate form page)
+# test post using a Django Form class
 def post_example(request):
-  if request.method== 'POST':
-    name=request.POST.get('name')
-    age=request.POST.get('age')
-    job=request.POST.get('job')
-    return render(
-       request,
-       'todos/post_passed.html',
-       {"p1": name, "p2": age, "p3": job},
-       )
+  if request.method == 'POST':
+    form = PersonForm(request.POST)
+    if form.is_valid():
+      name = form.cleaned_data['name']
+      age = form.cleaned_data['age']
+      job = form.cleaned_data['job']
+      return render(
+          request,
+          'todos/post_passed.html',
+          {'p1': name, 'p2': age, 'p3': job},
+      )
+    return render(request, 'todos/submit_django_form.html', {'form': form})
   else:
-     return HttpResponseNotAllowed(['POST']) #error message saying only POST allowed
+    return HttpResponseNotAllowed(
+        ['POST']
+    )  # error message saying only POST allowed
 
 #form function for the post_example's post function
 def submit_example(request):
    return render(request, 'todos/submit.html')
+
+#form function for the post_example's post function
+def submit_django_form(request):
+   form=PersonForm()
+   return render(request, 'todos/submit_django_form.html', {'form': form})
 
 def todo_list(request):
     if request.method == "POST":

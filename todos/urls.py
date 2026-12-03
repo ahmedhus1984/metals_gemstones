@@ -17,4 +17,5 @@ urlpatterns = [
   path("postExample/", views.post_example, name="post_eg"), #should not be able to 'get'
   path("postSuccess/", views.post_example, name="post_success"),
   path("submitPost/", views.submit_example, name="submit_eg"),
+  path("submitDjangoForm/", views.submit_django_form, name="submit_django"),
 ]

@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Testing POST Requests{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/todo_list.css' %}">
+{% endblock %}
+
+{% block mainblock %}
+
+  <h1>Post it via Django Forms!!!!!</h1>
+  <form method="POST" action="{% url 'todos:post_eg' %}"> <!--use the nickname from the post route-->
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Send Post</button>
+  </form>
+
+{% endblock %}
